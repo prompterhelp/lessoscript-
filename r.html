@@ -138,7 +138,7 @@ function dayEl(sec){ return sec.closest(".day"); }
 function doPrint(day){ document.body.classList.add("p1"); day.classList.add("pm"); var done=function(){ document.body.classList.remove("p1"); day.classList.remove("pm"); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(function(){ window.print(); },50); }
 function doShare(day){
   var ttl=(day.getAttribute("data-st")||curStudent)+" - "+day.getAttribute("data-label"),
-  txt=ttl+"\n\n"+[].map.call(day.querySelectorAll(".rc"),repText).join("\n\n-----\n\n");
+  txt=ttl+"\n\n"+[].map.call(day.querySelectorAll(".item"),function(it){ return it.getAttribute("data-tx")||repText(it.querySelector(".rc")||it); }).join("\n\n-----\n\n");
   var fb=function(){ var t=document.createElement("textarea"); t.value=txt; t.style.cssText="position:fixed;opacity:0;top:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); toast(S.cp); }catch(e){} t.remove(); };
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(function(){ toast(S.cp); },fb); else fb();
 }
@@ -184,7 +184,7 @@ function render(reps){
   order.forEach(function(k){
     var rs=g[k], lab=dayLabel(k.split("|")[0]), sj=subjOf(rs[0].data.html), d=document.createElement("details"); d.className="day"; d.setAttribute("data-key",k); d.setAttribute("data-st",stuOf(rs[0])); d.setAttribute("data-label",lab); if(openD[k]) d.open=true;
     d.innerHTML="<summary><div class=\"dt\"><b>"+esc(lab)+"</b><small>"+esc((multi?stuOf(rs[0])+" · ":"")+sj)+"</small></div>"+(rs.length>1?"<span class=\"cn\">"+esc(S.nm(rs.length))+"</span>":"")+"<i class=\"chev\"></i></summary><div class=\"body\"><div class=\"acts\"><button type=\"button\" data-a=\"p\">"+IC.p+S.pr+"</button><button type=\"button\" data-a=\"s\">"+IC.s+S.sh+"</button><button type=\"button\" data-a=\"d\">"+IC.d+S.dl+"</button></div></div>";
-    var body=d.querySelector(".body"); rs.forEach(function(r){ var it=document.createElement("div"); it.className="item"; it.innerHTML=r.data.html; body.appendChild(it); });
+    var body=d.querySelector(".body"); rs.forEach(function(r){ var it=document.createElement("div"); it.className="item"; it.innerHTML=r.data.html; it.setAttribute("data-tx",r.data.text||""); body.appendChild(it); });
     d.addEventListener("toggle",function(){ openD[k]=d.open; });
     d.querySelector(".acts").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; var a=b.getAttribute("data-a"); if(a==="p") doPrint(d); else if(a==="s") doShare(d); else doDownload(d,b); });
     out.appendChild(d);
