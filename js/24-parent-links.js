@@ -8,10 +8,10 @@ function jget(k,d){ try{ var v=JSON.parse(lsGet(k)||''); return v&&typeof v==='o
 function nk(n){ return String(n||'').trim().toLowerCase(); }
 function tokens(){ return jget(KT,{}); }
 function sync(){ return jget(KS,{}); }
-function rnd(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function rnd(){ var a=new Uint8Array(9); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function ar(){ return typeof RPL!=='undefined'&&RPL==='ar'; }
 function link(tok){
-  return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'')+'r.html?t='+tok;
+  return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'')+'r?'+tok;
 }
 async function publish(key){
   var T=tokens(), e=T[key]; if(!e) return;

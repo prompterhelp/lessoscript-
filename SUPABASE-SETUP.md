@@ -102,7 +102,7 @@ create or replace function get_parent_reports(p_token text)
 returns table(rid text, data jsonb, updated bigint)
 language sql security definer set search_path = public as $$
   select rid, data, updated from parent_reports
-  where token = p_token and length(p_token) >= 24
+  where token = p_token and length(p_token) >= 12
   order by updated desc;
 $$;
 revoke all on function get_parent_reports(text) from public;
