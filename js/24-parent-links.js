@@ -28,17 +28,17 @@ function matchGrp(g){ var m={}; (g.members||[]).forEach(function(n){ m[nk(n)]=1;
 /* upload new / changed reports for one link, remove deleted ones */
 async function pub(e,match,force){
   var S=sync(), done=S[e.token]||{}, reps=rpAll().filter(match), ids={}, up=[], now=Date.now(), kind=e.kind||'student';
-  reps.forEach(function(r){ ids[r.id]=1; if(done[r.id]!==(r.saved||0)) up.push(r); });
+  reps.forEach(function(r){ ids[r.id]=1; if(done[r.id]!==(r.saved||0)+'t') up.push(r); });
   var gone=Object.keys(done).filter(function(id){ return !ids[id]; });
   if(!force&&!up.length&&!gone.length&&S[e.token]) return;
-  var rows=up.map(function(r){ var m=rpModel(r); return {token:e.token,rid:r.id,data:{html:rpHTML(m),date:r.date||'',student:kind==='student'?e.name:String(r.name||'').trim()},updated:r.saved||now}; });
+  var rows=up.map(function(r){ var m=rpModel(r); return {token:e.token,rid:r.id,data:{html:rpHTML(m),text:rpText(m),date:r.date||'',student:kind==='student'?e.name:String(r.name||'').trim()},updated:r.saved||now}; });
   var fu=''; try{ fu=rpFonts().length?rpFontURL(rpLinkFams()):''; }catch(x){}
   var md={student:e.name,kind:kind,lang:ar()?'ar':'en',fonts:fu,css:RP_CSS+MR_CSS+rpThemeCSS()+'.rc{box-shadow:none}'};
   if(kind!=='student') md.members=e.members||[];
   rows.push({token:e.token,rid:'_meta',data:md,updated:now});
   await clReq('parent_reports',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
   if(gone.length) await clReq('parent_reports?token=eq.'+encodeURIComponent(e.token)+'&rid=in.('+gone.map(function(i){ return '"'+i+'"'; }).join(',')+')',{method:'DELETE'});
-  var nd={}; reps.forEach(function(r){ nd[r.id]=r.saved||0; }); S=sync(); S[e.token]=nd; save(KS,S);
+  var nd={}; reps.forEach(function(r){ nd[r.id]=(r.saved||0)+'t'; }); S=sync(); S[e.token]=nd; save(KS,S);
 }
 var busy=false, again=false, tm=0;
 function any(){ return Object.keys(tokens()).length+Object.keys(groups()).length>0; }
