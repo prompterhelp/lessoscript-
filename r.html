@@ -56,6 +56,14 @@ main{max-width:640px;margin:0 auto;padding:16px 12px 48px}
 .chip{font:inherit;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer}
 .chip.on{background:var(--ac);color:var(--card);border-color:var(--ac)}
 .chip i{font-style:normal;opacity:.7;margin-inline-start:4px;font-size:.78rem}
+.mrow{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:10px 0 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mrow::-webkit-scrollbar{display:none}
+.mchip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;line-height:1.2;padding:7px 14px;border-radius:12px}
+.mchip small{font-size:.7rem;font-weight:500;opacity:.75}
+.mh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:20px 4px 10px;padding:0 2px 6px;border-bottom:2px solid var(--gold)}
+#out>.mh:first-child{margin-top:4px}
+.mh b{font-size:1.05rem;color:var(--ac)}
+.mh span{font-size:.82rem;color:var(--mut);white-space:nowrap}
 .msg{text-align:center;padding:64px 20px;color:var(--mut)}
 .msg h2{margin:0 0 8px;color:var(--tx);font-size:1.2rem}
 .spin{width:30px;height:30px;border:3px solid var(--ln);border-top-color:var(--ac);border-radius:50%;margin:0 auto 14px;animation:s .8s linear infinite}
@@ -94,7 +102,8 @@ main{max-width:none!important;padding:0!important;margin:0!important}
 .bar,.acts,.day>summary,.toast,#flt{display:none!important}
 .day{border:0;margin:0;border-radius:0}
 .day .body{display:block!important;border:0;padding:0}
-body.p1 .day:not(.pm){display:none!important}
+body.p1 .day:not(.pm),body.p1 .mh{display:none!important}
+.mh{margin:0 0 8px!important}
 .item{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -116,12 +125,12 @@ b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setA
 "use strict";
 var q=new URLSearchParams(location.search), t=(q.get("t")||location.search.slice(1).split("&")[0]).trim(), u=(q.get("u")||"hrqchwmbtppqitckwaqj").trim(), k=(q.get("k")||"sb_publishable_I22NCOQvWlqW5ZuM-HMOSg_yOLPetJU").trim();
 var L=/^ar/i.test(navigator.language||"")?"ar":"en";
-var X={en:{title:"Lesson Reports",none:"No reports yet",noneT:"New reports will appear here automatically.",bad:"This link is not available",badT:"Please ask your teacher for a new link.",err:"Could not load reports",errT:"Check your connection and try again.",n:function(c){return c+(c===1?" report":" reports")},all:"All",find:"Search student",pr:"Print",sh:"Copy text",dl:"PDF",cp:"Copied",nm:function(c){return c+(c===1?" report":" reports")}},
-ar:{title:"تقارير الدروس",none:"لا توجد تقارير بعد",noneT:"ستظهر التقارير الجديدة هنا تلقائيا.",bad:"هذا الرابط غير متاح",badT:"يرجى طلب رابط جديد من المعلم.",err:"تعذر تحميل التقارير",errT:"تحقق من الاتصال وحاول مرة أخرى.",n:function(c){return c+" تقرير"},all:"الكل",find:"ابحث عن طالب",pr:"طباعة",sh:"نسخ النص",dl:"PDF",cp:"تم النسخ",nm:function(c){return c+" تقرير"}}};
+var X={en:{title:"Lesson Reports",none:"No reports yet",noneT:"New reports will appear here automatically.",bad:"This link is not available",badT:"Please ask your teacher for a new link.",err:"Could not load reports",errT:"Check your connection and try again.",n:function(c){return c+(c===1?" report":" reports")},all:"All",find:"Search student",nd:"No date",pr:"Print / PDF",sh:"Copy text",dl:"Image",cp:"Copied",nm:function(c){return c+(c===1?" report":" reports")}},
+ar:{title:"تقارير الدروس",none:"لا توجد تقارير بعد",noneT:"ستظهر التقارير الجديدة هنا تلقائيا.",bad:"هذا الرابط غير متاح",badT:"يرجى طلب رابط جديد من المعلم.",err:"تعذر تحميل التقارير",errT:"تحقق من الاتصال وحاول مرة أخرى.",n:function(c){return c+" تقرير"},all:"الكل",find:"ابحث عن طالب",nd:"بدون تاريخ",pr:"طباعة / PDF",sh:"نسخ النص",dl:"صورة",cp:"تم النسخ",nm:function(c){return c+" تقرير"}}};
 var S=X[L], out=document.getElementById("out"), last="";
 document.documentElement.lang=L; document.documentElement.dir=L==="ar"?"rtl":"ltr"; document.title=S.title; document.getElementById("who").textContent=S.title;
 var openD={}, curStudent="";
-var IC={p:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',s:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',d:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>'};
+var IC={p:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',s:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',d:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>'};
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function dayLabel(d){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||""); if(!m) return d||"—"; try{ return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(L==="ar"?"ar":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }catch(e){ return m[3]+"/"+m[2]+"/"+m[1]; } }
 function subjOf(html){ var t=document.createElement("div"); t.innerHTML=html; var b=t.querySelectorAll(".rc-info b"); return b[3]?b[3].textContent:""; }
@@ -142,34 +151,55 @@ function doShare(day){
   var fb=function(){ var t=document.createElement("textarea"); t.value=txt; t.style.cssText="position:fixed;opacity:0;top:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); toast(S.cp); }catch(e){} t.remove(); };
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(function(){ toast(S.cp); },fb); else fb();
 }
-function loadPdf(cb,fail){ if(window.html2pdf) return cb(); var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"; s.onload=cb; s.onerror=fail; document.head.appendChild(s); }
+function loadImg(cb,fail){ if(window.html2canvas) return cb(); var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload=cb; s.onerror=fail; document.head.appendChild(s); }
 function doDownload(day,btn){
   var nm=((day.getAttribute("data-st")||curStudent)+"-"+(day.getAttribute("data-key")||"report")).replace(/[^\w\u0600-\u06FF-]+/g,"_");
   if(btn) btn.disabled=true;
-  var box=document.createElement("div"); box.className="pdfbox"; box.style.cssText="position:fixed;left:0;top:0;z-index:-1;width:560px;padding:0;background:#fff";
-  box.innerHTML="<style>"+document.getElementById("rcss").textContent+".rc{box-shadow:none!important;max-width:none!important;margin:0!important}</style>"+[].map.call(day.querySelectorAll(".item"),function(i){return "<div class=\"pdfit\" style=\"margin:0 0 14px\">"+i.innerHTML+"</div>";}).join("");
-  document.body.appendChild(box);
-  var end=function(){ box.remove(); if(btn) btn.disabled=false; };
-  loadPdf(function(){
-    var go=function(){ html2pdf().set({margin:8,filename:nm+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css"],avoid:[".pdfit",".rc-sec",".rc-sub",".rc-grade"]}}).from(box).save().then(end,end); };
-    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
-  },function(){ end(); toast(L==="ar"?"تعذر إنشاء PDF":"Could not create PDF"); });
+  var wrap=document.createElement("div"); wrap.style.cssText="position:fixed;left:-10000px;top:0;width:560px";
+  var box=document.createElement("div"); box.className="pdfbox"; box.style.cssText="width:560px;padding:12px;background:#fff";
+  box.innerHTML="<style>"+document.getElementById("rcss").textContent+".rc{box-shadow:none!important;max-width:none!important;margin:0!important}</style>"+[].map.call(day.querySelectorAll(".item"),function(i){return "<div style=\"margin:0 0 14px\">"+i.innerHTML+"</div>";}).join("");
+  wrap.appendChild(box); document.body.appendChild(wrap);
+  var end=function(){ wrap.remove(); if(btn) btn.disabled=false; }, err=function(){ end(); toast(L==="ar"?"تعذر إنشاء الصورة":"Could not create image"); };
+  loadImg(function(){
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
+      return html2canvas(box,{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,windowWidth:560});
+    }).then(function(cv){
+      cv.toBlob(function(bl){
+        if(!bl) return err();
+        var f; try{ f=new File([bl],nm+".png",{type:"image/png"}); }catch(e){}
+        if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ navigator.share({files:[f]}).catch(function(){}).then(end); return; }
+        var a=document.createElement("a"), url=URL.createObjectURL(bl); a.href=url; a.download=nm+".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },2000); end();
+      },"image/png");
+    }).catch(err);
+  },err);
 }
-var ALL=[], flt="", qs="", multi=false, studs=[];
+var ALL=[], flt="", qs="", mon="", multi=false, studs=[];
 function stuOf(r){ return String((r.data&&r.data.student)||"").trim(); }
+function monOf(r){ var m=/^(\d{4})-(\d{2})/.exec(String(r.data.date||"")); return m?m[1]+"-"+m[2]:"-"; }
+function monLabel(k,o){ var m=/^(\d{4})-(\d{2})$/.exec(k); if(!m) return S.nd; try{ return new Date(+m[1],+m[2]-1,1).toLocaleDateString(L==="ar"?"ar":"en-GB",o||{month:"long",year:"numeric"}); }catch(e){ return m[2]+"/"+m[1]; } }
+function months(reps){
+  var box=document.getElementById("fm"); if(!box) return;
+  var c={}, ks=[]; reps.forEach(function(r){ var k=monOf(r); if(!c[k]){ c[k]=0; ks.push(k); } c[k]++; });
+  if(mon&&!c[mon]) mon="";
+  if(ks.length<2){ box.innerHTML=""; mon=""; return; }
+  box.innerHTML="<div class=\"mrow\"><button type=\"button\" class=\"chip mchip"+(mon?"":" on")+"\" data-m=\"\">"+esc(S.all)+"<small>"+reps.length+"</small></button>"+ks.map(function(k){ return "<button type=\"button\" class=\"chip mchip"+(mon===k?" on":"")+"\" data-m=\""+esc(k)+"\">"+esc(k==="-"?S.nd:monLabel(k,{month:"long"}))+"<small>"+(k==="-"?"":esc(k.slice(0,4))+" · ")+c[k]+"</small></button>"; }).join("")+"</div>";
+  var on=mon&&box.querySelector(".mchip.on"); if(on){ var row=on.parentNode; row.scrollLeft=on.offsetLeft-row.offsetLeft-12; }
+}
 function list(){
-  var q=qs.toLowerCase(), reps=ALL.filter(function(r){ var s=stuOf(r).toLowerCase(); return (!flt||s===flt)&&(!q||s.indexOf(q)>=0); });
+  var q=qs.toLowerCase(), base=ALL.filter(function(r){ var s=stuOf(r).toLowerCase(); return (!flt||s===flt)&&(!q||s.indexOf(q)>=0); });
+  months(base);
+  var reps=mon?base.filter(function(r){ return monOf(r)===mon; }):base;
   document.getElementById("cnt").textContent=S.n(reps.length);
   if(!reps.length){ out.innerHTML=""; return; }
   render(reps);
 }
 function chips(){
   var box=document.getElementById("flt");
-  if(!multi){ box.innerHTML=""; return; }
-  box.innerHTML=(studs.length>6?"<input id=\"fq\" type=\"search\" placeholder=\""+esc(S.find)+"\">":"")+"<div class=\"chips\"><button type=\"button\" class=\"chip"+(flt?"":" on")+"\" data-s=\"\">"+esc(S.all)+"<i>"+ALL.length+"</i></button>"+studs.map(function(s){ return "<button type=\"button\" class=\"chip"+(flt===s.k?" on":"")+"\" data-s=\""+esc(s.k)+"\" data-n=\""+esc(s.k)+"\">"+esc(s.n)+"<i>"+s.c+"</i></button>"; }).join("")+"</div>";
+  if(!multi){ box.innerHTML="<div id=\"fm\"></div>"; return; }
+  box.innerHTML=(studs.length>6?"<input id=\"fq\" type=\"search\" placeholder=\""+esc(S.find)+"\">":"")+"<div class=\"chips\"><button type=\"button\" class=\"chip"+(flt?"":" on")+"\" data-s=\"\">"+esc(S.all)+"<i>"+ALL.length+"</i></button>"+studs.map(function(s){ return "<button type=\"button\" class=\"chip"+(flt===s.k?" on":"")+"\" data-s=\""+esc(s.k)+"\" data-n=\""+esc(s.k)+"\">"+esc(s.n)+"<i>"+s.c+"</i></button>"; }).join("")+"</div><div id=\"fm\"></div>";
   var fq=document.getElementById("fq"); if(fq) fq.value=qs;
 }
-document.getElementById("flt").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; flt=b.getAttribute("data-s")||""; chips(); list(); });
+document.getElementById("flt").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; if(b.hasAttribute("data-m")){ mon=b.getAttribute("data-m")||""; list(); return; } flt=b.getAttribute("data-s")||""; chips(); list(); });
 document.getElementById("flt").addEventListener("input",function(e){ if(e.target.id!=="fq") return; qs=e.target.value.trim(); [].forEach.call(document.querySelectorAll("#flt .chip[data-n]"),function(c){ c.style.display=!qs||c.getAttribute("data-n").indexOf(qs.toLowerCase())>=0?"":"none"; }); list(); });
 function draw(){
   var m={}; studs=[];
@@ -180,8 +210,9 @@ function draw(){
 }
 function render(reps){
   var g={}, order=[]; reps.forEach(function(r){ var k=(String(r.data.date||"").slice(0,10)||"-")+(multi?"|"+stuOf(r):""); if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(r); });
-  out.innerHTML="";
+  out.innerHTML=""; var mc={}, lastM=null; reps.forEach(function(r){ var m=monOf(r); mc[m]=(mc[m]||0)+1; });
   order.forEach(function(k){
+    var mk=monOf(g[k][0]); if(mk!==lastM){ lastM=mk; var h=document.createElement("div"); h.className="mh"; h.innerHTML="<b>"+esc(monLabel(mk))+"</b><span>"+esc(S.n(mc[mk]))+"</span>"; out.appendChild(h); }
     var rs=g[k], lab=dayLabel(k.split("|")[0]), sj=subjOf(rs[0].data.html), d=document.createElement("details"); d.className="day"; d.setAttribute("data-key",k); d.setAttribute("data-st",stuOf(rs[0])); d.setAttribute("data-label",lab); if(openD[k]) d.open=true;
     d.innerHTML="<summary><div class=\"dt\"><b>"+esc(lab)+"</b><small>"+esc((multi?stuOf(rs[0])+" · ":"")+sj)+"</small></div>"+(rs.length>1?"<span class=\"cn\">"+esc(S.nm(rs.length))+"</span>":"")+"<i class=\"chev\"></i></summary><div class=\"body\"><div class=\"acts\"><button type=\"button\" data-a=\"p\">"+IC.p+S.pr+"</button><button type=\"button\" data-a=\"s\">"+IC.s+S.sh+"</button><button type=\"button\" data-a=\"d\">"+IC.d+S.dl+"</button></div></div>";
     var body=d.querySelector(".body"); rs.forEach(function(r){ var it=document.createElement("div"); it.className="item"; it.innerHTML=r.data.html; it.setAttribute("data-tx",r.data.text||""); body.appendChild(it); });
