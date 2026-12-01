@@ -90,6 +90,18 @@ function stopEntry(e){
   return clReq('parent_reports?token=eq.'+encodeURIComponent(e.token),{method:'DELETE'}).then(function(){
     var T=tokens(), G=groups(), S=sync(); Object.keys(T).forEach(function(k){ if(T[k].token===e.token) delete T[k]; }); delete G[e.token]; delete S[e.token]; save(KT,T); save(KG,G); save(KS,S); });
 }
+function confirmStop(e){
+  var A=ar(), W=A?'ايقاف':'STOP';
+  var o=modal('<h2 style="margin:0 0 6px">'+(A?'إيقاف هذا الرابط؟':'Stop this link?')+'</h2><p class="help" style="margin:0 0 10px">'+(A?'سيتوقف الرابط نهائيا ولن يتمكن ولي الأمر من فتحه. المشاركة مرة أخرى تنشئ رابطا جديدا مختلفا.':'The link will stop working for good and the parent will no longer be able to open it. Sharing again creates a new, different link.')+'</p>'
+    +'<label class="help" style="display:block;margin:0 0 3px">'+(A?'اكتب':'Type')+' <b>'+W+'</b> '+(A?'للتأكيد:':'to confirm:')+'</label>'
+    +'<input class="field" id="plCf" dir="ltr" autocomplete="off" style="width:100%;margin:0 0 10px">'
+    +'<div style="display:grid;gap:8px"><button class="btn primary" id="plNo" type="button">'+(A?'إلغاء':'Cancel')+'</button><button class="btn" id="plGo" type="button" disabled style="opacity:.45">'+(A?'إيقاف المشاركة':'Stop sharing')+'</button></div>');
+  var go=o.querySelector('#plGo');
+  o.oninput=function(ev){ if(ev.target.id==='plCf'){ var ok=ev.target.value.trim().toUpperCase()===W.toUpperCase(); go.disabled=!ok; go.style.opacity=ok?'1':'.45'; } };
+  o.onclick=function(ev){ var id=ev.target.id;
+    if(ev.target===o||id==='plNo') show(e);
+    else if(id==='plGo'&&!go.disabled){ go.disabled=true; stopEntry(e).then(function(){ close(); toast(A?'تم الإيقاف':'Link stopped'); }).catch(function(x){ go.disabled=false; toast('Failed: '+x.message); }); } };
+}
 function show(e){
   var A=ar(), kind=e.kind||'student', url=link(e.token), isG=kind!=='student';
   var help=kind==='academy'?(A?'رابط خاص لفريق الأكاديمية فقط: يعرض تقارير الطلاب الذين اخترتهم. لا ترسله لأولياء الأمور.':'Private link for academy staff only: shows the reports of the students you ticked. Do not send it to parents.')
@@ -111,8 +123,8 @@ function show(e){
     else if(id==='plWa') window.open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank');
     else if(id==='plCp') rpCopyText(cur());
     else if(id==='plEd') editor(e,kind);
-    else if(id==='plOff'){ if(!confirm(A?'إيقاف هذا الرابط؟ لن يعمل بعد الآن.':'Stop this link? It will no longer work.')) return;
-      stopEntry(e).then(function(){ close(); toast(A?'تم الإيقاف':'Link stopped'); }).catch(function(x){ toast('Failed: '+x.message); }); } };
+    else if(id==='plOff') confirmStop(e); };
+
 }
 function allNames(){ var m={}; rpAll().forEach(function(r){ var n=String(r.name||'').trim(); if(n&&!m[nk(n)]) m[nk(n)]=n; }); return Object.keys(m).sort().map(function(k){ return m[k]; }); }
 function editor(g,kind){
@@ -159,3 +171,4 @@ document.addEventListener('click',async function(ev){
 });
 setTimeout(function(){ restore().then(function(){ soon(); }); },3000);
 })();
+     
