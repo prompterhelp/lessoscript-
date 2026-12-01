@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>Lesson Reports</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#F3EFE6;color:#25302D;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;min-height:100vh}
+.bar{position:sticky;top:0;z-index:5;background:#1F4D43;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.bar b{font-size:1.05rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar span{font-size:.8rem;opacity:.8;white-space:nowrap}
+main{max-width:620px;margin:0 auto;padding:18px 14px 48px}
+.item{margin:0 0 22px}
+.item .rc{max-width:100%}
+.msg{text-align:center;padding:64px 20px;color:#6B756F}
+.msg h2{margin:0 0 8px;color:#25302D;font-size:1.2rem}
+.spin{width:30px;height:30px;border:3px solid #d9d2bf;border-top-color:#1F4D43;border-radius:50%;margin:0 auto 14px;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+<style id="rcss"></style>
+</head>
+<body>
+<div class="bar"><b id="who">Lesson Reports</b><span id="cnt"></span></div>
+<main id="out"><div class="msg"><div class="spin"></div></div></main>
+<script>
+(function(){
+"use strict";
+var q=new URLSearchParams(location.search), t=(q.get("t")||"").trim(), u=(q.get("u")||"").trim(), k=(q.get("k")||"").trim();
+var L=/^ar/i.test(navigator.language||"")?"ar":"en";
+var X={en:{title:"Lesson Reports",none:"No reports yet",noneT:"New reports will appear here automatically.",bad:"This link is not available",badT:"Please ask your teacher for a new link.",err:"Could not load reports",errT:"Check your connection and try again.",n:function(c){return c+(c===1?" report":" reports")}},
+ar:{title:"تقارير الدروس",none:"لا توجد تقارير بعد",noneT:"ستظهر التقارير الجديدة هنا تلقائيا.",bad:"هذا الرابط غير متاح",badT:"يرجى طلب رابط جديد من المعلم.",err:"تعذر تحميل التقارير",errT:"تحقق من الاتصال وحاول مرة أخرى.",n:function(c){return c+" تقرير"}}};
+var S=X[L], out=document.getElementById("out"), last="";
+document.documentElement.lang=L; document.documentElement.dir=L==="ar"?"rtl":"ltr"; document.title=S.title; document.getElementById("who").textContent=S.title;
+function msg(h,p){ out.innerHTML=""; var d=document.createElement("div"); d.className="msg"; var a=document.createElement("h2"); a.textContent=h; var b=document.createElement("div"); b.textContent=p; d.appendChild(a); d.appendChild(b); out.appendChild(d); }
+if(/^[a-z0-9]+$/i.test(u)) u="https://"+u+".supabase.co"; else if(!/^https:\/\/[\w.-]+$/i.test(u)) u="";
+if(!/^[\w-]{24,64}$/.test(t)||!u||!k){ msg(S.bad,S.badT); return; }
+function load(){
+  fetch(u+"/rest/v1/rpc/get_parent_reports",{method:"POST",headers:{apikey:k,"Content-Type":"application/json"},body:JSON.stringify({p_token:t}),cache:"no-store",referrerPolicy:"no-referrer"})
+  .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  .then(function(rows){
+    var sig=JSON.stringify(rows.map(function(r){return [r.rid,r.updated];})); if(sig===last) return; last=sig;
+    var meta=null, reps=[]; rows.forEach(function(r){ if(r.rid==="_meta") meta=r.data||{}; else if(r.data&&r.data.html) reps.push(r); });
+    if(!meta&&!reps.length){ msg(S.bad,S.badT); return; }
+    if(meta){
+      if(meta.lang==="ar"||meta.lang==="en"){ L=meta.lang; S=X[L]; document.documentElement.lang=L; document.documentElement.dir=L==="ar"?"rtl":"ltr"; }
+      document.getElementById("rcss").textContent=String(meta.css||"");
+      if(/^https:\/\/fonts\.googleapis\.com\//.test(meta.fonts||"")&&!document.getElementById("fl")){ var l=document.createElement("link"); l.id="fl"; l.rel="stylesheet"; l.href=meta.fonts; document.head.appendChild(l); }
+      if(meta.student){ document.getElementById("who").textContent=meta.student; document.title=meta.student+" · "+S.title; }
+    }
+    document.getElementById("cnt").textContent=S.n(reps.length);
+    reps.sort(function(a,b){ return String(b.data.date||"").localeCompare(String(a.data.date||""))||(b.updated||0)-(a.updated||0); });
+    if(!reps.length){ msg(S.none,S.noneT); return; }
+    out.innerHTML=""; reps.forEach(function(r){ var d=document.createElement("div"); d.className="item"; d.innerHTML=r.data.html; out.appendChild(d); });
+  })
+  .catch(function(){ if(!last) msg(S.err,S.errT); });
+}
+load();
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>

@@ -77,3 +77,36 @@ This creates a **private** bucket `lessonstage-library` (100 MB per file). Each 
 - Files saved earlier in the old format keep opening normally.
 - Deleting an item in the Library removes the file, its link row and its saved edits.
 - Without sign-in, everything still saves in the browser and uploads the next time you sign in and open the Library.
+
+---
+
+## Private parent links (one link per student)
+
+**SQL Editor → New query → paste this → Run** (safe to run again):
+
+```sql
+create table if not exists parent_reports (
+  token text not null,
+  rid text not null,
+  user_id uuid not null default auth.uid(),
+  data jsonb not null,
+  updated bigint,
+  primary key (token, rid)
+);
+alter table parent_reports enable row level security;
+drop policy if exists "owner only" on parent_reports;
+create policy "owner only" on parent_reports for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create or replace function get_parent_reports(p_token text)
+returns table(rid text, data jsonb, updated bigint)
+language sql security definer set search_path = public as $$
+  select rid, data, updated from parent_reports
+  where token = p_token and length(p_token) >= 24
+  order by updated desc;
+$$;
+revoke all on function get_parent_reports(text) from public;
+grant execute on function get_parent_reports(text) to anon, authenticated;
+```
+
+Use: Reports → saved list → tap 🔗 on any report of the student → send the link on WhatsApp. The page `r.html` shows only that student's reports (no access to the main site or other students) and updates by itself when you save, edit or delete a report. **Stop sharing** in the same window turns the link off.
