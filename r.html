@@ -50,11 +50,39 @@ main{max-width:640px;margin:0 auto;padding:16px 12px 48px}
 .item{margin:0 0 16px}
 .item:last-child{margin-bottom:0}
 .item .rc{max-width:100%}
+#flt{margin:0 0 12px}
+#flt input{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer}
+.chip.on{background:var(--ac);color:var(--card);border-color:var(--ac)}
+.chip i{font-style:normal;opacity:.7;margin-inline-start:4px;font-size:.78rem}
 .msg{text-align:center;padding:64px 20px;color:var(--mut)}
 .msg h2{margin:0 0 8px;color:var(--tx);font-size:1.2rem}
 .spin{width:30px;height:30px;border:3px solid var(--ln);border-top-color:var(--ac);border-radius:50%;margin:0 auto 14px;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:99px;font-size:.9rem;z-index:9}
+@media screen and (max-width:600px){
+main{padding:10px 6px 40px}
+.day{border-radius:14px;margin-bottom:10px}
+.day>summary{padding:12px 12px;min-height:56px}
+.dt b{font-size:1rem}
+.body{padding:4px 6px 10px}
+.acts{gap:5px;margin:8px 0 10px}
+.acts button{font-size:.76rem;padding:7px 4px;gap:4px}
+.item .rc{border-radius:12px}
+.item .rc-head{padding:14px 10px 12px}
+.item .rc-title{font-size:1.4rem}
+.item .rc-info div{padding:8px 10px}
+.item .rc-info small{font-size:.68rem}
+.item .rc-info b{font-size:1rem;line-height:1.35}
+.item .rc-info div:nth-child(4){grid-column:1/-1}
+.item .rc-sec{padding:10px 8px 2px}
+.item .rc-h{font-size:.78rem;margin-bottom:6px}
+.item .rc-sub{padding:8px 10px;margin-bottom:8px;border-radius:8px}
+.item .rc-row{font-size:.98rem;line-height:1.5;margin:3px 0}
+.item .rc-grade{margin:6px 8px 12px;padding:10px;font-size:1.08rem}
+.bar{padding:12px 14px}
+}
 @page{size:A4;margin:10mm}
 @media print{
 .tg{display:none!important}
@@ -63,7 +91,7 @@ main{max-width:none!important;padding:0!important;margin:0!important}
 .item .rc{max-width:100%!important;margin:0 auto!important;box-shadow:none!important}
 .item .rc-sec,.item .rc-sub,.item .rc-info,.item .rc-head,.item .rc-grade,.item .rc-row{break-inside:avoid;page-break-inside:avoid}
 .item .rc-h{break-after:avoid;page-break-after:avoid}
-.bar,.acts,.day>summary,.toast{display:none!important}
+.bar,.acts,.day>summary,.toast,#flt{display:none!important}
 .day{border:0;margin:0;border-radius:0}
 .day .body{display:block!important;border:0;padding:0}
 body.p1 .day:not(.pm){display:none!important}
@@ -75,7 +103,7 @@ body.p1 .day:not(.pm){display:none!important}
 </head>
 <body>
 <div class="bar"><b id="who">Lesson Reports</b><span id="cnt" style="margin-inline-start:auto"></span><button class="tg" id="tg" type="button" aria-label="Theme"></button></div>
-<main id="out"><div class="msg"><div class="spin"></div></div></main>
+<main><div id="flt"></div><div id="out"><div class="msg"><div class="spin"></div></div></div></main>
 <script>
 (function(){var r=document.documentElement,b=document.getElementById("tg"),sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',moon='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function cur(){var t=r.getAttribute("data-theme");return t||"light";}
@@ -88,12 +116,12 @@ b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setA
 "use strict";
 var q=new URLSearchParams(location.search), t=(q.get("t")||location.search.slice(1).split("&")[0]).trim(), u=(q.get("u")||"hrqchwmbtppqitckwaqj").trim(), k=(q.get("k")||"sb_publishable_I22NCOQvWlqW5ZuM-HMOSg_yOLPetJU").trim();
 var L=/^ar/i.test(navigator.language||"")?"ar":"en";
-var X={en:{title:"Lesson Reports",none:"No reports yet",noneT:"New reports will appear here automatically.",bad:"This link is not available",badT:"Please ask your teacher for a new link.",err:"Could not load reports",errT:"Check your connection and try again.",n:function(c){return c+(c===1?" report":" reports")},pr:"Print",sh:"Share",dl:"PDF",cp:"Copied",nm:function(c){return c+(c===1?" report":" reports")}},
-ar:{title:"تقارير الدروس",none:"لا توجد تقارير بعد",noneT:"ستظهر التقارير الجديدة هنا تلقائيا.",bad:"هذا الرابط غير متاح",badT:"يرجى طلب رابط جديد من المعلم.",err:"تعذر تحميل التقارير",errT:"تحقق من الاتصال وحاول مرة أخرى.",n:function(c){return c+" تقرير"},pr:"طباعة",sh:"مشاركة",dl:"PDF",cp:"تم النسخ",nm:function(c){return c+" تقرير"}}};
+var X={en:{title:"Lesson Reports",none:"No reports yet",noneT:"New reports will appear here automatically.",bad:"This link is not available",badT:"Please ask your teacher for a new link.",err:"Could not load reports",errT:"Check your connection and try again.",n:function(c){return c+(c===1?" report":" reports")},all:"All",find:"Search student",pr:"Print",sh:"Copy text",dl:"PDF",cp:"Copied",nm:function(c){return c+(c===1?" report":" reports")}},
+ar:{title:"تقارير الدروس",none:"لا توجد تقارير بعد",noneT:"ستظهر التقارير الجديدة هنا تلقائيا.",bad:"هذا الرابط غير متاح",badT:"يرجى طلب رابط جديد من المعلم.",err:"تعذر تحميل التقارير",errT:"تحقق من الاتصال وحاول مرة أخرى.",n:function(c){return c+" تقرير"},all:"الكل",find:"ابحث عن طالب",pr:"طباعة",sh:"نسخ النص",dl:"PDF",cp:"تم النسخ",nm:function(c){return c+" تقرير"}}};
 var S=X[L], out=document.getElementById("out"), last="";
 document.documentElement.lang=L; document.documentElement.dir=L==="ar"?"rtl":"ltr"; document.title=S.title; document.getElementById("who").textContent=S.title;
 var openD={}, curStudent="";
-var IC={p:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',s:'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',d:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>'};
+var IC={p:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',s:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',d:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>'};
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function dayLabel(d){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||""); if(!m) return d||"—"; try{ return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(L==="ar"?"ar":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }catch(e){ return m[3]+"/"+m[2]+"/"+m[1]; } }
 function subjOf(html){ var t=document.createElement("div"); t.innerHTML=html; var b=t.querySelectorAll(".rc-info b"); return b[3]?b[3].textContent:""; }
@@ -109,13 +137,14 @@ function toast(m){ var d=document.createElement("div"); d.className="toast"; d.t
 function dayEl(sec){ return sec.closest(".day"); }
 function doPrint(day){ document.body.classList.add("p1"); day.classList.add("pm"); var done=function(){ document.body.classList.remove("p1"); day.classList.remove("pm"); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(function(){ window.print(); },50); }
 function doShare(day){
-  var txt=[].map.call(day.querySelectorAll(".rc"),repText).join("\n\n-----\n\n"), ttl=curStudent+" - "+day.getAttribute("data-label");
-  if(navigator.share){ navigator.share({title:ttl,text:txt}).catch(function(){}); return; }
-  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ toast(S.cp); }); }
+  var ttl=(day.getAttribute("data-st")||curStudent)+" - "+day.getAttribute("data-label"),
+  txt=ttl+"\n\n"+[].map.call(day.querySelectorAll(".rc"),repText).join("\n\n-----\n\n");
+  var fb=function(){ var t=document.createElement("textarea"); t.value=txt; t.style.cssText="position:fixed;opacity:0;top:0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); toast(S.cp); }catch(e){} t.remove(); };
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(function(){ toast(S.cp); },fb); else fb();
 }
 function loadPdf(cb,fail){ if(window.html2pdf) return cb(); var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"; s.onload=cb; s.onerror=fail; document.head.appendChild(s); }
 function doDownload(day,btn){
-  var nm=(curStudent+"-"+(day.getAttribute("data-key")||"report")).replace(/[^\w\u0600-\u06FF-]+/g,"_");
+  var nm=((day.getAttribute("data-st")||curStudent)+"-"+(day.getAttribute("data-key")||"report")).replace(/[^\w\u0600-\u06FF-]+/g,"_");
   if(btn) btn.disabled=true;
   var box=document.createElement("div"); box.className="pdfbox"; box.style.cssText="position:fixed;left:0;top:0;z-index:-1;width:560px;padding:0;background:#fff";
   box.innerHTML="<style>"+document.getElementById("rcss").textContent+".rc{box-shadow:none!important;max-width:none!important;margin:0!important}</style>"+[].map.call(day.querySelectorAll(".item"),function(i){return "<div class=\"pdfit\" style=\"margin:0 0 14px\">"+i.innerHTML+"</div>";}).join("");
@@ -126,12 +155,35 @@ function doDownload(day,btn){
     (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
   },function(){ end(); toast(L==="ar"?"تعذر إنشاء PDF":"Could not create PDF"); });
 }
+var ALL=[], flt="", qs="", multi=false, studs=[];
+function stuOf(r){ return String((r.data&&r.data.student)||"").trim(); }
+function list(){
+  var q=qs.toLowerCase(), reps=ALL.filter(function(r){ var s=stuOf(r).toLowerCase(); return (!flt||s===flt)&&(!q||s.indexOf(q)>=0); });
+  document.getElementById("cnt").textContent=S.n(reps.length);
+  if(!reps.length){ out.innerHTML=""; return; }
+  render(reps);
+}
+function chips(){
+  var box=document.getElementById("flt");
+  if(!multi){ box.innerHTML=""; return; }
+  box.innerHTML=(studs.length>6?"<input id=\"fq\" type=\"search\" placeholder=\""+esc(S.find)+"\">":"")+"<div class=\"chips\"><button type=\"button\" class=\"chip"+(flt?"":" on")+"\" data-s=\"\">"+esc(S.all)+"<i>"+ALL.length+"</i></button>"+studs.map(function(s){ return "<button type=\"button\" class=\"chip"+(flt===s.k?" on":"")+"\" data-s=\""+esc(s.k)+"\" data-n=\""+esc(s.k)+"\">"+esc(s.n)+"<i>"+s.c+"</i></button>"; }).join("")+"</div>";
+  var fq=document.getElementById("fq"); if(fq) fq.value=qs;
+}
+document.getElementById("flt").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; flt=b.getAttribute("data-s")||""; chips(); list(); });
+document.getElementById("flt").addEventListener("input",function(e){ if(e.target.id!=="fq") return; qs=e.target.value.trim(); [].forEach.call(document.querySelectorAll("#flt .chip[data-n]"),function(c){ c.style.display=!qs||c.getAttribute("data-n").indexOf(qs.toLowerCase())>=0?"":"none"; }); list(); });
+function draw(){
+  var m={}; studs=[];
+  ALL.forEach(function(r){ var s=stuOf(r), k=s.toLowerCase(); if(!m[k]){ m[k]={k:k,n:s,c:0}; studs.push(m[k]); } m[k].c++; });
+  studs.sort(function(a,b){ return a.n.localeCompare(b.n); });
+  multi=studs.length>1; if(flt&&!m[flt]) flt="";
+  chips(); list();
+}
 function render(reps){
-  var g={}, order=[]; reps.forEach(function(r){ var k=String(r.data.date||"").slice(0,10)||"-"; if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(r); });
+  var g={}, order=[]; reps.forEach(function(r){ var k=(String(r.data.date||"").slice(0,10)||"-")+(multi?"|"+stuOf(r):""); if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(r); });
   out.innerHTML="";
   order.forEach(function(k){
-    var rs=g[k], lab=dayLabel(k), sj=subjOf(rs[0].data.html), d=document.createElement("details"); d.className="day"; d.setAttribute("data-key",k); d.setAttribute("data-label",lab); if(openD[k]) d.open=true;
-    d.innerHTML="<summary><div class=\"dt\"><b>"+esc(lab)+"</b><small>"+esc(sj)+"</small></div>"+(rs.length>1?"<span class=\"cn\">"+esc(S.nm(rs.length))+"</span>":"")+"<i class=\"chev\"></i></summary><div class=\"body\"><div class=\"acts\"><button type=\"button\" data-a=\"p\">"+IC.p+S.pr+"</button><button type=\"button\" data-a=\"s\">"+IC.s+S.sh+"</button><button type=\"button\" data-a=\"d\">"+IC.d+S.dl+"</button></div></div>";
+    var rs=g[k], lab=dayLabel(k.split("|")[0]), sj=subjOf(rs[0].data.html), d=document.createElement("details"); d.className="day"; d.setAttribute("data-key",k); d.setAttribute("data-st",stuOf(rs[0])); d.setAttribute("data-label",lab); if(openD[k]) d.open=true;
+    d.innerHTML="<summary><div class=\"dt\"><b>"+esc(lab)+"</b><small>"+esc((multi?stuOf(rs[0])+" · ":"")+sj)+"</small></div>"+(rs.length>1?"<span class=\"cn\">"+esc(S.nm(rs.length))+"</span>":"")+"<i class=\"chev\"></i></summary><div class=\"body\"><div class=\"acts\"><button type=\"button\" data-a=\"p\">"+IC.p+S.pr+"</button><button type=\"button\" data-a=\"s\">"+IC.s+S.sh+"</button><button type=\"button\" data-a=\"d\">"+IC.d+S.dl+"</button></div></div>";
     var body=d.querySelector(".body"); rs.forEach(function(r){ var it=document.createElement("div"); it.className="item"; it.innerHTML=r.data.html; body.appendChild(it); });
     d.addEventListener("toggle",function(){ openD[k]=d.open; });
     d.querySelector(".acts").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; var a=b.getAttribute("data-a"); if(a==="p") doPrint(d); else if(a==="s") doShare(d); else doDownload(d,b); });
@@ -154,10 +206,10 @@ function load(){
       if(/^https:\/\/fonts\.googleapis\.com\//.test(meta.fonts||"")&&!document.getElementById("fl")){ var l=document.createElement("link"); l.id="fl"; l.rel="stylesheet"; l.href=meta.fonts; document.head.appendChild(l); }
       if(meta.student){ curStudent=meta.student; document.getElementById("who").textContent=meta.student; document.title=meta.student+" · "+S.title; }
     }
-    document.getElementById("cnt").textContent=S.n(reps.length);
     reps.sort(function(a,b){ return String(b.data.date||"").localeCompare(String(a.data.date||""))||(b.updated||0)-(a.updated||0); });
-    if(!reps.length){ msg(S.none,S.noneT); return; }
-    render(reps);
+    ALL=reps; document.getElementById("cnt").textContent=S.n(reps.length);
+    if(!reps.length){ document.getElementById("flt").innerHTML=""; msg(S.none,S.noneT); return; }
+    draw();
   })
   .catch(function(){ if(!last) msg(S.err,S.errT); });
 }

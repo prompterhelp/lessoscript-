@@ -109,4 +109,20 @@ revoke all on function get_parent_reports(text) from public;
 grant execute on function get_parent_reports(text) to anon, authenticated;
 ```
 
-Use: Reports → saved list → tap 🔗 on any report of the student → send the link on WhatsApp. The page `r.html` shows only that student's reports (no access to the main site or other students) and updates by itself when you save, edit or delete a report. **Stop sharing** in the same window turns the link off.
+Use: Reports → saved list → tap 🔗 on any report of the student → send the link on WhatsApp. **Stop sharing** in the same window turns the link off.
+
+### Family and academy links
+
+Reports → **Family / Academy links**:
+- **Family link**: one link that shows several students together (for example siblings).
+- **Academy link**: one private link for the academy staff. It shows **only the students you tick**; students who do not belong to the academy are never listed. Do not send it to parents.
+- Edit the ticked students any time with **Edit students**; the link stays the same and updates itself.
+
+No new SQL is needed for these.
+
+### Separate parent site (so parents never see your main site)
+
+1. On GitHub create a **new repository** (for example `parent-reports`) and turn on **Settings → Pages** (main branch).
+2. Upload **only** `r.html` to it.
+3. In the app open any parent link window and type the address in **Parent site address**, for example `https://prompterhelp.github.io/parent-reports/`. It is saved on that device.
+4. Links already sent keep working on the old address until you press **Stop sharing** and send a new one.
