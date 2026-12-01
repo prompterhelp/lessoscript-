@@ -3,7 +3,7 @@ function clCfg(){ try{ return JSON.parse(lsGet('lp.cloud')||'{}'); }catch(e){ re
 function clMsg(t){ const m = $('clMsg'); if(m) m.textContent = t; }
 async function clAuth(body, grant){
   const c = clCfg(), r = await fetch(c.url+'/auth/v1/token?grant_type='+grant, {method:'POST', headers:{apikey:c.key,'Content-Type':'application/json'}, body:JSON.stringify(body)});
-  const j = await r.json(); if(!r.ok) throw new Error(j.error_description || j.msg || 'Sign-in failed');
+  let j = {}; try{ j = await r.json(); }catch(e){} if(!r.ok) throw new Error(j.error_description || j.msg || j.message || j.error || j.hint || ('Sign-in failed (HTTP '+r.status+')'));
   lsSet('lp.cloud', JSON.stringify(Object.assign(c, {at:j.access_token, rt:j.refresh_token, exp:Date.now()+j.expires_in*1000})));
 }
 async function clReq(path, opts){
