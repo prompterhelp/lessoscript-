@@ -11,8 +11,7 @@ function sync(){ return jget(KS,{}); }
 function rnd(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function ar(){ return typeof RPL!=='undefined'&&RPL==='ar'; }
 function link(tok){
-  var c=clCfg(), base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'')+'r.html', m=/^https:\/\/([a-z0-9]+)\.supabase\.co\/?$/i.exec(c.url||'');
-  return base+'?t='+tok+'&u='+encodeURIComponent(m?m[1]:c.url)+'&k='+encodeURIComponent(c.key);
+  return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'')+'r.html?t='+tok;
 }
 async function publish(key){
   var T=tokens(), e=T[key]; if(!e) return;
