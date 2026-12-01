@@ -25,20 +25,23 @@ function base(){
 function link(tok){ return base()+'r?'+tok; }
 function matchKey(key){ return function(r){ return nk(r.name)===key; }; }
 function matchGrp(g){ var m={}; (g.members||[]).forEach(function(n){ m[nk(n)]=1; }); return function(r){ return !!m[nk(r.name)]; }; }
+/* per-report language: Arabic-named student -> Arabic report, otherwise the teacher's report-language toggle */
+function lg(r){ return /[\u0600-\u06FF]/.test(String((r&&r.name)||''))?'ar':(ar()?'ar':'en'); }
+function inLang(l,fn){ var o=RPL; RPL=l; try{ return fn(); } finally{ RPL=o; } }
 /* upload new / changed reports for one link, remove deleted ones */
 async function pub(e,match,force){
   var S=sync(), done=S[e.token]||{}, reps=rpAll().filter(match), ids={}, up=[], now=Date.now(), kind=e.kind||'student';
-  reps.forEach(function(r){ ids[r.id]=1; if(done[r.id]!==(r.saved||0)+(ar()?'a':'e')) up.push(r); });
+  reps.forEach(function(r){ ids[r.id]=1; if(done[r.id]!==(r.saved||0)+(lg(r)==='ar'?'a':'e')) up.push(r); });
   var gone=Object.keys(done).filter(function(id){ return !ids[id]; });
   if(!force&&!up.length&&!gone.length&&S[e.token]) return;
-  var rows=up.map(function(r){ var m=rpModel(r); return {token:e.token,rid:r.id,data:{html:rpHTML(m),text:rpText(m),date:r.date||'',student:kind==='student'?e.name:String(r.name||'').trim()},updated:r.saved||now}; });
+  var rows=up.map(function(r){ var o=inLang(lg(r),function(){ var m=rpModel(r); return {html:rpHTML(m),text:rpText(m)}; }); return {token:e.token,rid:r.id,data:{html:o.html,text:o.text,date:r.date||'',student:kind==='student'?e.name:String(r.name||'').trim()},updated:r.saved||now}; });
   var fu=''; try{ fu=rpFonts().length?rpFontURL(rpLinkFams()):''; }catch(x){}
-  var md={student:e.name,kind:kind,lang:ar()?'ar':'en',fonts:fu,css:RP_CSS+MR_CSS+rpThemeCSS()+'.rc{box-shadow:none}'};
+  var md={student:e.name,kind:kind,lang:(kind==='student'&&reps.length?lg(reps[0]):(ar()?'ar':'en')),fonts:fu,css:RP_CSS+MR_CSS+rpThemeCSS()+'.rc{box-shadow:none}'};
   if(kind!=='student') md.members=e.members||[];
   rows.push({token:e.token,rid:'_meta',data:md,updated:now});
   await clReq('parent_reports',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
   if(gone.length) await clReq('parent_reports?token=eq.'+encodeURIComponent(e.token)+'&rid=in.('+gone.map(function(i){ return '"'+i+'"'; }).join(',')+')',{method:'DELETE'});
-  var nd={}; reps.forEach(function(r){ nd[r.id]=(r.saved||0)+(ar()?'a':'e'); }); S=sync(); S[e.token]=nd; save(KS,S);
+  var nd={}; reps.forEach(function(r){ nd[r.id]=(r.saved||0)+(lg(r)==='ar'?'a':'e'); }); S=sync(); S[e.token]=nd; save(KS,S);
 }
 var busy=false, again=false, tm=0;
 function any(){ return Object.keys(tokens()).length+Object.keys(groups()).length>0; }
