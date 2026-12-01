@@ -117,7 +117,7 @@ function show(e){
    +'<input class="field" id="plUrl" readonly dir="ltr" style="width:100%;margin:0 0 6px" value="'+esc(url)+'">'
    +'<label class="help" style="display:block;margin:0 0 3px">'+(A?'عنوان موقع أولياء الأمور (منفصل عن موقعك):':'Parent site address (separate from your own site):')+'</label>'
    +'<input class="field" id="plBase" dir="ltr" placeholder="https://yourname.github.io/parent-reports/" style="width:100%;margin:0 0 10px" value="'+esc(lsGet(KB)||'')+'">'
-   +'<div style="display:grid;gap:8px"><button class="btn primary" id="plWa" type="button">WhatsApp</button><button class="btn" id="plCp" type="button">'+(A?'نسخ الرابط':'Copy link')+'</button>'
+   +'<div style="display:grid;gap:8px"><button class="btn primary" id="plWa" type="button">WhatsApp</button>'+(navigator.share?'<button class="btn" id="plSh" type="button">'+(A?'مشاركة الرابط':'Share link')+'</button>':'')+'<button class="btn" id="plCp" type="button">'+(A?'نسخ الرابط':'Copy link')+'</button>'
    +(isG?'<button class="btn" id="plEd" type="button">'+(A?'تعديل الطلاب':'Edit students')+'</button>':'')
    +'<button class="btn" id="plOff" type="button">'+(A?'إيقاف المشاركة':'Stop sharing')+'</button><button class="btn" id="plX" type="button">'+(A?'إغلاق':'Close')+'</button></div>');
   function cur(){ return link(e.token); }
@@ -127,6 +127,7 @@ function show(e){
   o.oninput=function(ev){ if(ev.target.id==='plBase'){ lsSet(KB,ev.target.value.trim()); document.getElementById('plUrl').value=cur(); } };
   o.onclick=function(ev){ var id=ev.target.id; if(ev.target===o||id==='plX') close();
     else if(id==='plWa') window.open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank');
+    else if(id==='plSh'){ try{ navigator.share({title:e.name,text:msg()}).catch(function(){}); }catch(x){} }
     else if(id==='plCp') rpCopyText(cur());
     else if(id==='plEd') editor(e,kind);
     else if(id==='plOff') confirmStop(e); };
