@@ -1,4 +1,7 @@
 name: Apply update zip
+# Upload ONE zip to the root of this repo.
+#  - files at the top of the zip  -> this repo
+#  - a folder named _p inside it  -> the separate parent-site repo (prompterhelp/p)
 on:
   push:
     paths:
@@ -11,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip updates
+        env:
+          P_TOKEN: ${{ secrets.P_REPO_TOKEN }}
+          P_REPO: prompterhelp/p
         run: |
           shopt -s nullglob
           for z in *.zip; do
@@ -18,7 +24,18 @@ jobs:
             unzip -o "$z" -d /tmp/up
             rm "$z"
             cd /tmp/up
-            if [ "$(ls -A | wc -l)" = "1" ] && [ -d "$(ls -A)" ]; then cd "$(ls -A)"; fi
+            if [ "$(ls -A | wc -l)" = "1" ] && [ -d "$(ls -A)" ] && [ "$(ls -A)" != "_p" ]; then cd "$(ls -A)"; fi
+            if [ -d _p ]; then
+              if [ -n "$P_TOKEN" ]; then
+                rm -rf /tmp/prepo
+                git clone "https://x-access-token:${P_TOKEN}@github.com/${P_REPO}.git" /tmp/prepo
+                cp -a _p/. /tmp/prepo/
+                ( cd /tmp/prepo && git config user.name "update-bot" && git config user.email "bot@users.noreply.github.com" && git add -A && { git commit -m "Apply update from main repo" && git push || echo "p repo: nothing to push"; } )
+              else
+                echo "P_REPO_TOKEN secret is not set - skipping the p repo"
+              fi
+              rm -rf _p
+            fi
             cp -a . "$GITHUB_WORKSPACE/"
             cd "$GITHUB_WORKSPACE"
           done
