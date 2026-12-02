@@ -120,6 +120,43 @@ Reports → **Family / Academy links**:
 
 No new SQL is needed for these.
 
+### Optional: "parent confirms they have seen it"
+
+Run this once (safe to run again). Without it everything still works; only the seen tick is missing.
+
+```sql
+create table if not exists parent_seen (
+  token text not null,
+  rid text not null,
+  user_id uuid,
+  seen_at timestamptz not null default now(),
+  primary key (token, rid)
+);
+alter table parent_seen enable row level security;
+drop policy if exists "owner read" on parent_seen;
+create policy "owner read" on parent_seen for select using (auth.uid() = user_id);
+drop policy if exists "owner delete" on parent_seen;
+create policy "owner delete" on parent_seen for delete using (auth.uid() = user_id);
+
+create or replace function mark_report_seen(p_token text, p_rid text)
+returns void language sql security definer set search_path = public as $$
+  insert into parent_seen(token, rid, user_id)
+  select token, rid, user_id from parent_reports
+  where token = p_token and rid = p_rid and length(p_token) >= 12
+  on conflict (token, rid) do nothing;
+$$;
+
+create or replace function get_parent_seen(p_token text)
+returns table(rid text) language sql security definer set search_path = public as $$
+  select rid from parent_seen where token = p_token and length(p_token) >= 12;
+$$;
+
+revoke all on function mark_report_seen(text, text) from public;
+revoke all on function get_parent_seen(text) from public;
+grant execute on function mark_report_seen(text, text) to anon, authenticated;
+grant execute on function get_parent_seen(text) to anon, authenticated;
+```
+
 ### Separate parent site (so parents never see your main site)
 
 1. On GitHub create a **new repository** (for example `parent-reports`) and turn on **Settings → Pages** (main branch).

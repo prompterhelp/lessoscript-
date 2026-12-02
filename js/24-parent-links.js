@@ -27,21 +27,30 @@ function matchKey(key){ return function(r){ return nk(r.name)===key; }; }
 function matchGrp(g){ var m={}; (g.members||[]).forEach(function(n){ m[nk(n)]=1; }); return function(r){ return !!m[nk(r.name)]; }; }
 /* per-report language: Arabic-named student -> Arabic report, otherwise the teacher's report-language toggle */
 function lg(r){ return /[\u0600-\u06FF]/.test(String((r&&r.name)||''))?'ar':(ar()?'ar':'en'); }
+function hsh(x){ var h=5381,i; x=String(x); for(i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))|0; return (h>>>0).toString(36); }
+/* structured numbers for the parent page (progress bar, month summary, badges) */
+function sdata(r,m){
+  var q=[], src=r.data&&r.data['quran.new'];
+  (Array.isArray(src)?src:[]).forEach(function(e){ var i=+e.s, sr=RP_SURAHS[i-1]; if(!sr) return; var n=sr[1], f=Math.max(1,Math.min(+e.f||1,n)), t=Math.max(f,Math.min(+e.t||n,n)); q.push({i:i,n:sr[0],a:RP_SURAHS_AR[i-1],f:f,t:t,c:n}); });
+  return {dur:+r.dur||0,gi:RP_GRADES.indexOf(r.grade),g:m.grade||'',hw:(m.hw||[]).map(function(x){ return x.title+': '+x.text; }),q:q};
+}
 function inLang(l,fn){ var o=RPL; RPL=l; try{ return fn(); } finally{ RPL=o; } }
 /* upload new / changed reports for one link, remove deleted ones */
 async function pub(e,match,force){
   var S=sync(), done=S[e.token]||{}, reps=rpAll().filter(match), ids={}, up=[], now=Date.now(), kind=e.kind||'student';
-  reps.forEach(function(r){ ids[r.id]=1; if(done[r.id]!==(r.saved||0)+(lg(r)==='ar'?'a':'e')) up.push(r); });
+  var fu=''; try{ fu=rpFonts().length?rpFontURL(rpLinkFams()):''; }catch(x){}
+  var css=RP_CSS+MR_CSS+rpThemeCSS()+'.rc{box-shadow:none}', fp=hsh(css+'|'+fu+'|v3');
+  function sg(r){ return (r.saved||0)+(lg(r)==='ar'?'a':'e')+'|'+fp+'|'+nk(r.name); }
+  reps.forEach(function(r){ ids[r.id]=1; if(done[r.id]!==sg(r)) up.push(r); });
   var gone=Object.keys(done).filter(function(id){ return !ids[id]; });
   if(!force&&!up.length&&!gone.length&&S[e.token]) return;
-  var rows=up.map(function(r){ var o=inLang(lg(r),function(){ var m=rpModel(r); return {html:rpHTML(m),text:rpText(m)}; }); return {token:e.token,rid:r.id,data:{html:o.html,text:o.text,date:r.date||'',student:kind==='student'?e.name:String(r.name||'').trim()},updated:r.saved||now}; });
-  var fu=''; try{ fu=rpFonts().length?rpFontURL(rpLinkFams()):''; }catch(x){}
-  var md={student:e.name,kind:kind,lang:(kind==='student'&&reps.length?lg(reps[0]):(ar()?'ar':'en')),fonts:fu,css:RP_CSS+MR_CSS+rpThemeCSS()+'.rc{box-shadow:none}'};
+  var rows=up.map(function(r){ var o=inLang(lg(r),function(){ var m=rpModel(r); return {html:rpHTML(m),text:rpText(m),s:sdata(r,m)}; }); return {token:e.token,rid:r.id,data:{html:o.html,text:o.text,s:o.s,date:r.date||'',student:kind==='student'?e.name:String(r.name||'').trim()},updated:r.saved||now}; });
+  var md={student:e.name,kind:kind,lang:(kind==='student'&&reps.length?lg(reps[0]):(ar()?'ar':'en')),fonts:fu,css:css};
   if(kind!=='student') md.members=e.members||[];
   rows.push({token:e.token,rid:'_meta',data:md,updated:now});
   await clReq('parent_reports',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
   if(gone.length) await clReq('parent_reports?token=eq.'+encodeURIComponent(e.token)+'&rid=in.('+gone.map(function(i){ return '"'+i+'"'; }).join(',')+')',{method:'DELETE'});
-  var nd={}; reps.forEach(function(r){ nd[r.id]=(r.saved||0)+(lg(r)==='ar'?'a':'e'); }); S=sync(); S[e.token]=nd; save(KS,S);
+  var nd={}; reps.forEach(function(r){ nd[r.id]=sg(r); }); S=sync(); S[e.token]=nd; save(KS,S);
 }
 var busy=false, again=false, tm=0;
 function any(){ return Object.keys(tokens()).length+Object.keys(groups()).length>0; }
@@ -60,6 +69,9 @@ window.rpStore=function(){ var r=_st.apply(this,arguments); try{ if(any()) soon(
 /* report language changed -> re-send every link's reports in the new language */
 var _sl=window.rpSetLang;
 if(typeof _sl==='function') window.rpSetLang=function(){ var r=_sl.apply(this,arguments); try{ if(any()) soon(); }catch(e){} return r; }; else console.warn('parent-links: rpSetLang not found, language change will not re-publish');
+/* design (template / colours / fonts) changed -> re-send every link so parents see the new design */
+var _ad=window.rpApplyDesign;
+if(typeof _ad==='function') window.rpApplyDesign=function(){ var r=_ad.apply(this,arguments); try{ if(any()) soon(); }catch(e){} return r; }; else console.warn('parent-links: rpApplyDesign not found, design changes will re-publish only with the next report edit');
 /* get links back after clearing the browser or on another device */
 async function restore(){
   try{ if(!clCfg().at) return;
@@ -75,6 +87,13 @@ async function restore(){
 var _rl=window.rpList;
 window.rpList=function(){ var r=_rl.apply(this,arguments); try{ document.querySelectorAll('#rpList .rp-item .row-actions').forEach(function(a){ if(a.querySelector('[data-pl]')) return; var o=a.querySelector('[data-rp="open"]'); if(!o) return; var b=document.createElement('button'); b.className='btn small'; b.type='button'; b.setAttribute('data-pl','1'); b.setAttribute('data-noi18n',''); b.dataset.id=o.dataset.id; b.textContent='\uD83D\uDD17'; b.title=ar()?'رابط ولي الأمر':'Parent link'; a.insertBefore(b,a.firstChild); }); }catch(e){} return r; };
 try{ rpList(); }catch(e){}
+/* "seen by parent" tick on each report row (needs the optional parent_seen SQL; silent if missing) */
+var seenAt=0, seenMap={};
+function fmtAt(v){ if(!v||v===1) return ''; try{ return ' \u00B7 '+new Date(v).toLocaleString(ar()?'ar':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function paintSeen(){ try{ document.querySelectorAll('#rpList [data-seen]').forEach(function(x){ x.remove(); }); document.querySelectorAll('#rpList .rp-item .row-actions').forEach(function(a){ var b=a.querySelector('[data-pl]'); if(!b||a.querySelector('[data-seen]')) return; if(!seenMap[b.dataset.id]) return; var s=document.createElement('span'); s.setAttribute('data-seen','1'); s.setAttribute('data-noi18n',''); s.title=ar()?'اطّلع عليه ولي الأمر':'Seen by parent'; s.style.cssText='font-size:.8rem;font-weight:700;color:#1F8A5B;white-space:nowrap'; s.textContent='\u2714 '+(ar()?'تم الاطلاع':'Seen')+fmtAt(seenMap[b.dataset.id]); b.insertAdjacentElement('afterend',s); }); }catch(e){} }
+function loadSeen(){ if(!clCfg().at||Date.now()-seenAt<30000){ paintSeen(); return; } seenAt=Date.now();
+  clReq('parent_seen?select=rid,seen_at').then(function(rows){ seenMap={}; (rows||[]).forEach(function(x){ seenMap[x.rid]=x.seen_at||1; }); paintSeen(); }).catch(function(){}); }
+var _rl2=window.rpList; window.rpList=function(){ var r=_rl2.apply(this,arguments); try{ paintSeen(); loadSeen(); }catch(e){} return r; };
 /* "Family / Academy links" button above the saved list */
 function addEntry(){
   var l=document.getElementById('rpList'); if(!l||document.getElementById('plHome')) return;
@@ -93,8 +112,27 @@ function modal(inner){
 }
 var ICON={student:'\uD83D\uDD17',family:'\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67',academy:'\uD83C\uDFEB'};
 function stopEntry(e){
+  clReq('parent_seen?token=eq.'+encodeURIComponent(e.token),{method:'DELETE'}).catch(function(){});
   return clReq('parent_reports?token=eq.'+encodeURIComponent(e.token),{method:'DELETE'}).then(function(){
     var T=tokens(), G=groups(), S=sync(); Object.keys(T).forEach(function(k){ if(T[k].token===e.token) delete T[k]; }); delete G[e.token]; delete S[e.token]; save(KT,T); save(KG,G); save(KS,S); });
+}
+/* rename a student everywhere but keep the SAME link code, so parents' links keep working */
+function renameModal(e){
+  var A=ar(), o=modal('<h2 style="margin:0 0 6px">'+(A?'تغيير اسم الطالب':'Rename student')+'</h2><p class="help" style="margin:0 0 10px">'+(A?'يتغير الاسم في كل تقاريره وقوائم العائلة/الأكاديمية، ويبقى رابط ولي الأمر كما هو.':'The name changes in all of this student\u2019s reports and in family/academy lists. The parent\u2019s link stays the same.')+'</p>'
+    +'<input class="field" id="plRn1" style="width:100%;margin:0 0 6px" value="'+esc(e.name)+'">'
+    +'<p class="help" id="plRe" style="color:#c0392b;margin:0 0 10px;min-height:1.2em"></p>'
+    +'<div style="display:grid;gap:8px"><button class="btn primary" id="plRs" type="button">'+(A?'حفظ':'Save')+'</button><button class="btn" id="plRc" type="button">'+(A?'إلغاء':'Cancel')+'</button></div>');
+  o.onclick=function(ev){ var id=ev.target.id;
+    if(ev.target===o||id==='plRc'){ show(e); return; }
+    if(id!=='plRs') return;
+    var nn=document.getElementById('plRn1').value.trim(), er=document.getElementById('plRe'), ok=nk(e.name), nkn=nk(nn);
+    if(!nn){ er.textContent=A?'اكتب الاسم':'Enter a name'; return; }
+    if(nn===e.name){ show(e); return; }
+    if(nkn!==ok&&rpAll().some(function(r){ return nk(r.name)===nkn; })){ er.textContent=A?'هذا الاسم مستخدم لطالب آخر. اختر اسما مختلفا حتى لا تختلط التقارير.':'This name is already used by another student. Choose a different name so reports do not mix.'; return; }
+    var a=rpAll(), now=Date.now(); a.forEach(function(r){ if(nk(r.name)===ok){ r.name=nn; r.saved=now; } });
+    var T=tokens(), G=groups(); delete T[ok]; e.name=nn; T[nkn]=e; save(KT,T);
+    Object.keys(G).forEach(function(t){ G[t].members=(G[t].members||[]).map(function(n){ return nk(n)===ok?nn:n; }); }); save(KG,G);
+    rpStore(a); try{ rpList(); }catch(x){} soon(); toast(A?'تم تغيير الاسم':'Renamed'); show(e); };
 }
 function confirmStop(e){
   var A=ar(), W=A?'ايقاف':'STOP';
@@ -117,17 +155,24 @@ function show(e){
    +'<input class="field" id="plUrl" readonly dir="ltr" style="width:100%;margin:0 0 6px" value="'+esc(url)+'">'
    +'<label class="help" style="display:block;margin:0 0 3px">'+(A?'عنوان موقع أولياء الأمور (منفصل عن موقعك):':'Parent site address (separate from your own site):')+'</label>'
    +'<input class="field" id="plBase" dir="ltr" placeholder="https://yourname.github.io/parent-reports/" style="width:100%;margin:0 0 10px" value="'+esc(lsGet(KB)||'')+'">'
-   +'<div style="display:grid;gap:8px"><button class="btn primary" id="plWa" type="button">WhatsApp</button>'+(navigator.share?'<button class="btn" id="plSh" type="button">'+(A?'مشاركة الرابط':'Share link')+'</button>':'')+'<button class="btn" id="plCp" type="button">'+(A?'نسخ الرابط':'Copy link')+'</button>'
-   +(isG?'<button class="btn" id="plEd" type="button">'+(A?'تعديل الطلاب':'Edit students')+'</button>':'')
+   +(kind!=='academy'?'<p class="help" id="plSn" style="margin:0 0 10px;font-weight:600"></p>':'')+'<div style="display:grid;gap:8px"><button class="btn primary" id="plWa" type="button">WhatsApp</button>'+'<button class="btn" id="plPv" type="button">'+(A?'معاينة كمعلم (دون تسجيل الاطلاع)':'Preview as teacher (not marked as seen)')+'</button>'+'<button class="btn" id="plSh" type="button">'+(A?'مشاركة الرابط':'Share link')+'</button>'+'<button class="btn" id="plCp" type="button">'+(A?'نسخ الرابط':'Copy link')+'</button>'
+   +(isG?'<button class="btn" id="plEd" type="button">'+(A?'تعديل الطلاب':'Edit students')+'</button>':'<button class="btn" id="plRn" type="button">'+(A?'تغيير اسم الطالب (الرابط نفسه)':'Rename student (same link)')+'</button>')
    +'<button class="btn" id="plOff" type="button">'+(A?'إيقاف المشاركة':'Stop sharing')+'</button><button class="btn" id="plX" type="button">'+(A?'إغلاق':'Close')+'</button></div>');
   function cur(){ return link(e.token); }
+  if(kind!=='academy'){ var mt=kind==='student'?matchKey(nk(e.name)):matchGrp(e);
+    clReq('parent_seen?select=rid,seen_at').then(function(rows){ var m={}; seenMap={}; (rows||[]).forEach(function(x){ m[x.rid]=x.seen_at||1; seenMap[x.rid]=m[x.rid]; });
+      var rs=rpAll().filter(mt), n=0, lastT=''; rs.forEach(function(r){ if(m[r.id]){ n++; if(m[r.id]!==1&&String(m[r.id])>lastT) lastT=String(m[r.id]); } });
+      var el=document.getElementById('plSn'); if(!el) return;
+      el.textContent=(A?'اطّلع ولي الأمر على '+n+' من '+rs.length+' تقارير':'Seen by parent: '+n+' of '+rs.length+' reports')+(lastT?(A?' \u00B7 آخر مرة':' \u00B7 last')+fmtAt(lastT).replace(' \u00B7',':'):''); paintSeen(); }).catch(function(){}); }
   function msg(){ var u=cur(), nm=e.name;
     if(kind==='academy') return A?('رابط خاص بالأكاديمية ('+nm+') لفريق العمل فقط:\n'+u):('Private academy link ('+nm+') - staff only:\n'+u);
     return A?('السلام عليكم، هذا رابط تقارير '+nm+' (يتحدّث تلقائيا بعد كل درس):\n'+u):('Hello, here is the private link to '+nm+'\u2019s lesson reports (updates automatically after each lesson):\n'+u); }
   o.oninput=function(ev){ if(ev.target.id==='plBase'){ lsSet(KB,ev.target.value.trim()); document.getElementById('plUrl').value=cur(); } };
   o.onclick=function(ev){ var id=ev.target.id; if(ev.target===o||id==='plX') close();
     else if(id==='plWa') window.open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank');
-    else if(id==='plSh'){ try{ navigator.share({title:e.name,text:msg()}).catch(function(){}); }catch(x){} }
+    else if(id==='plSh'){ if(navigator.share){ try{ navigator.share({title:e.name,text:msg()}).catch(function(){}); }catch(x){} } else rpCopyText(cur()); }
+    else if(id==='plRn') renameModal(e);
+    else if(id==='plPv') window.open(cur()+'&preview','_blank');
     else if(id==='plCp') rpCopyText(cur());
     else if(id==='plEd') editor(e,kind);
     else if(id==='plOff') confirmStop(e); };
